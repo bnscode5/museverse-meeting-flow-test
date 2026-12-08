@@ -29,7 +29,7 @@ label{font-size:11px;color:#d9c8ed;display:flex;gap:8px;align-items:center}input
  <header class="top">
   <div class="brand">MUSEVERSE <span style="color:#c7a2ff">/ MEETING FLOW v2</span></div>
   <span class="badge">4 arah · 8 frame/arah · 32 frame</span>
-  <span class="badge">Langkah 1–2 Carbon · Paket A · Layout v1</span>
+  <span class="badge">Langkah 1–2 Carbon · Paket A · Layout v2 · Pintu modular</span>
   <button id="run" class="active">Jalankan alur</button>
   <button id="pause">Jeda</button>
   <button id="reset">Ulangi</button>
@@ -60,7 +60,7 @@ label{font-size:11px;color:#d9c8ed;display:flex;gap:8px;align-items:center}input
    <p class="small">Keyboard: W = NE, A = NW, D = SE, S = SW. Tombol arah menguji pemilihan sprite 8 frame. Gerakan manual aktif saat karakter belum duduk.</p>
   </div>
  </section>
- <p class="small">Catatan kalibrasi: posisi meja, kursi, waypoint, dan skala karakter disimpan di konfigurasi scene. Sprite duduk sudah membawa kursinya; kursi kosong disembunyikan saat state duduk agar tidak bertumpuk. Langkah 1 Carbon: arah walk dikoreksi (E↔W), skala Paket A, depth-sort meja, +2 kursi seberang. Langkah 2 Carbon: rute L 2:1, WALK_SEQ, arrive 0,22 dtk, FLOOR_POLY + TABLE_BLOCK. Layout v1 (8 Des): ruangan baru — lantai ubin lavender, karpet ungu tengah, layar besar, pintu kaca ganda selatan — disesuaikan dengan meja, kursi, dan titik masuk prototipe.</p>
+ <p class="small">Catatan kalibrasi: posisi meja, kursi, waypoint, dan skala karakter disimpan di konfigurasi scene. Sprite duduk sudah membawa kursinya; kursi kosong disembunyikan saat state duduk agar tidak bertumpuk. Langkah 1 Carbon: arah walk dikoreksi (E↔W), skala Paket A, depth-sort meja, +2 kursi seberang. Langkah 2 Carbon: rute L 2:1, WALK_SEQ, arrive 0,22 dtk, FLOOR_POLY + TABLE_BLOCK. Layout v1 (8 Des): ruangan baru — lantai ubin lavender, karpet ungu tengah, layar besar, pintu kaca ganda selatan — disesuaikan dengan meja, kursi, dan titik masuk prototipe. Pintu modular (8 Des): layout v2 tanpa pintu + mask kusen/kaca di layer teratas; karakter spawn di balik pintu (768,775) dan berjalan keluar lewat ambang (zona jalan tambahan x 700–835, y 626–790 — sejajar tepi selatan FLOOR_POLY supaya mode manual bisa masuk ruangan).</p>
 </div>
 <script>
 (() => {
@@ -68,6 +68,8 @@ const W=1536,H=865,canvas=document.getElementById('game'),ctx=canvas.getContext(
 const A='assets/';
 const image=(src)=>{const i=new Image();i.src=src;return i};
 const bg=image(A+'environment/layout.webp');
+const doorMask=image(A+'environment/mask-pintu-kaca-depan.webp'); // mask kusen+kaca pintu (layer teratas)
+const DOOR_MASK={x:671,y:641,w:194,h:174}; // offset & ukuran hasil ekstraksi piksel dari pintu v1
 const table=image(A+'props/meeting/meeting_table.webp');
 const chair=image(A+'props/meeting/meeting_chair_back.webp');
 const chairFront=image(A+'props/meeting/meeting_chair_front.webp');
@@ -90,11 +92,11 @@ const SCENE={
  chair:{x:793,y:536,w:152,h:98},
  // Kursi jauh (seberang meja): meeting_chair_front, anchor = seat+(-4,+1), 154x107.
  farChairs:[{x:682,y:480,w:154,h:107},{x:778,y:437,w:154,h:107}],
- start:{x:768,y:626}, // ambang lantai dalam pintu selatan (Langkah 2, Opsi 1A Carbon)
+ start:{x:768,y:775}, // di balik pintu selatan (pintu modular: spawn tersembunyi di balik mask)
  seat:{x:788,y:540},
- // Rute L isometrik 2:1 murni, 1 belokan (Langkah 2, Opsi 1A Carbon):
- // segmen 1 NE dx+96/dy-48 (107,3 px), segmen 2 NW dx-76/dy-38 (85,0 px).
- route:[{x:768,y:626},{x:864,y:578},{x:788,y:540}]
+ // Rute dari balik pintu: segmen 1 NE dx+96/dy-197 (219,2 px, curam keluar pintu),
+ // segmen 2 NW dx-76/dy-38 (85,0 px) menuju kursi.
+ route:[{x:768,y:775},{x:864,y:578},{x:788,y:540}]
 };
 const C={x:SCENE.start.x,y:SCENE.start.y,dir:'NW',frame:0,seqIndex:0,frameClock:0,v:0,spawnAlpha:0,arriveTimer:0,standTimer:0,settle:0,state:'walk',mode:'auto',pathIndex:1,seatTimer:0,talk:false};
 // Langkah 2 Carbon: urutan langkah terkurasi + batas lantai.
@@ -106,6 +108,10 @@ const FLOOR_POLY=[
  {x:835,y:626},{x:700,y:626},{x:585,y:602},{x:385,y:452}
 ];
 const TABLE_BLOCK=[{x:868,y:365},{x:962,y:415},{x:702,y:554},{x:602,y:498}];
+// Pintu modular: ambang pintu adalah zona jalan tambahan di luar FLOOR_POLY
+// (x 695-845, y 626-790) supaya karakter bisa berdiri di balik pintu dan keluar lewat sana.
+const DOOR_POCKET={x0:700,y0:626,x1:835,y1:790};
+function inPocket(x,y){ return x>=DOOR_POCKET.x0&&x<=DOOR_POCKET.x1&&y>=DOOR_POCKET.y0&&y<=DOOR_POCKET.y1; }
 function inPoly(x,y,poly){
  let inside=false;
  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
@@ -115,7 +121,7 @@ function inPoly(x,y,poly){
  return inside;
 }
 function canWalk(x,y){
- if(!inPoly(x,y,FLOOR_POLY)||inPoly(x,y,TABLE_BLOCK))return false;
+ if((!inPoly(x,y,FLOOR_POLY)&&!inPocket(x,y))||inPoly(x,y,TABLE_BLOCK))return false;
  if(C.state!=='sit'){
   const dx=(x-SCENE.chair.x)/28, dy=(y-SCENE.chair.y)/16;
   if(dx*dx+dy*dy<1)return false;
@@ -211,7 +217,10 @@ function draw(){
   ctx.strokeStyle='#7dd3fc';ctx.lineWidth=2;ctx.setLineDash([6,6]);ctx.beginPath();
   FLOOR_POLY.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.stroke();
   ctx.strokeStyle='#f87171';ctx.beginPath();
-  TABLE_BLOCK.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.stroke();ctx.setLineDash([]);
+  TABLE_BLOCK.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.stroke();
+  // Ambang pintu (pintu modular): hijau = zona jalan tambahan.
+  ctx.strokeStyle='#4ade80';ctx.strokeRect(DOOR_POCKET.x0,DOOR_POCKET.y0,DOOR_POCKET.x1-DOOR_POCKET.x0,DOOR_POCKET.y1-DOOR_POCKET.y0);
+  ctx.setLineDash([]);
   ctx.restore();
  }
  const entities=[];
@@ -223,6 +232,9 @@ function draw(){
  back.forEach(e=>e.draw());
  if(table.complete)ctx.drawImage(table,SCENE.table.x-SCENE.table.w/2,SCENE.table.y-SCENE.table.h/2,SCENE.table.w,SCENE.table.h);
  front.forEach(e=>e.draw());
+ // Pintu modular: mask kusen+kaca digambar PALING ATAS (setelah semua entitas)
+ // supaya karakter tampak berjalan keluar dari balik pintu.
+ if(doorMask.complete)ctx.drawImage(doorMask,DOOR_MASK.x,DOOR_MASK.y,DOOR_MASK.w,DOOR_MASK.h);
  drawHUD();
 }
 function nextFrame(dt,walking){
@@ -335,7 +347,7 @@ window.addEventListener('keydown',e=>{
  if(e.key==='Escape'){manualDir=null;setStatus('berhenti')}
 });
 window.addEventListener('keyup',e=>{if(['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){manualDir=null;C.frame=STAND_FRAME;C.seqIndex=3;setStatus(C.state==='sit'?'duduk':'berhenti')}});
-[bg,table,chair,...Object.values(walk),...Object.values(sit)].forEach(i=>i.onload=draw);
+[bg,doorMask,table,chair,...Object.values(walk),...Object.values(sit)].forEach(i=>i.onload=draw);
 requestAnimationFrame(loop);
 })();
 </script>
