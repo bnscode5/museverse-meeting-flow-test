@@ -1,36 +1,343 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Museverse — Meeting Flow Test</title>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Museverse — Meeting Flow v2</title>
 <style>
-:root{--violet:#8750c7;--ink:#38254f;--panel:#fffaff;--line:#eadcf8}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#f4eaff,#e8d8ff);font-family:Inter,system-ui,Arial,sans-serif;color:var(--ink)}
-.app{max-width:1180px;margin:auto;padding:18px}.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.brand{font-weight:850;font-size:20px;letter-spacing:.2px}.brand small{display:block;font-size:11px;font-weight:600;opacity:.65;letter-spacing:1.5px}.badge{background:#fff9;border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:12px}
-.stage-wrap{background:#fff;border:1px solid #e6d5f7;border-radius:20px;padding:10px;box-shadow:0 18px 50px #6f39a51a}.stage{position:relative;width:100%;aspect-ratio:1536/865;overflow:hidden;border-radius:13px;background:#f1e5ff}.room{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;user-select:none;pointer-events:none}
-.obj{position:absolute;pointer-events:none;user-select:none;object-fit:fill}.table{left:50%;top:49%;width:31%;height:auto;transform:translate(-50%,-50%);z-index:20;filter:drop-shadow(0 5px 5px #4a246522)}
-.chair{left:50%;top:68%;width:9.5%;height:auto;transform:translate(-50%,-50%);z-index:24}.char{position:absolute;width:8.5%;aspect-ratio:543/724;left:50%;top:94%;transform:translate(-50%,-100%);z-index:30;background-repeat:no-repeat;background-size:800% 100%;image-rendering:auto;pointer-events:none}
-.char.walk{animation:walk 850ms steps(8) infinite}@keyframes walk{from{background-position:0 0}to{background-position:100% 0}}
-.char.sit{width:9%;aspect-ratio:543/724;background-size:400% 100%;animation:idle 1.25s steps(4) infinite}@keyframes idle{from{background-position:0 0}to{background-position:100% 0}}
-.char.talk{animation:talk 850ms steps(4) infinite}@keyframes talk{from{background-position:0 0}to{background-position:100% 0}}
-.controls{display:flex;flex-wrap:wrap;gap:8px;padding:13px 2px 3px;align-items:center}.controls button{border:0;border-radius:11px;padding:10px 15px;background:#eee2fb;color:#4b2d70;font-weight:750;cursor:pointer}.controls button.primary{background:linear-gradient(135deg,#9861d6,#7040b3);color:white}.controls button:active{transform:translateY(1px)}.status{margin-left:auto;font-size:12px;color:#765b91;font-weight:650}.note{font-size:12px;line-height:1.55;color:#705d82;padding:9px 4px 2px}.panel{margin-top:12px;background:#fff9;border:1px solid var(--line);border-radius:16px;padding:13px 15px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel label{font-size:12px;font-weight:700;display:block;margin-bottom:5px}.panel input{width:100%;accent-color:#8750c7}.panel small{color:#826b99}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#806b94;margin-top:9px}
-@media(max-width:640px){.app{padding:9px}.head{align-items:flex-start}.brand{font-size:17px}.badge{font-size:10px}.stage-wrap{padding:5px;border-radius:13px}.panel{grid-template-columns:1fr}.status{width:100%;margin:4px 0 0}.controls button{padding:9px 11px;font-size:12px}}
-</style></head><body><main class="app"><header class="head"><div class="brand">MUSEVERSE <small>MEETING ROOM · FLOW TEST 01</small></div><div class="badge">Dimetric 2:1 · Prototype kalibrasi</div></header>
-<section class="stage-wrap"><div class="stage" id="stage"><img class="room" src="assets/environment/layout.webp" alt="Layout Museverse"><img id="table" class="obj table" src="assets/props/meeting/meeting_table.webp" alt="Meja rapat"><img id="chair" class="obj chair" src="assets/props/meeting/meeting_chair_front.webp" alt="Kursi kosong"><div id="character" class="char" aria-label="Karakter Museverse"></div></div>
-<div class="controls"><button class="primary" id="run">▶ Jalankan flow</button><button id="pause">Ⅱ Jeda</button><button id="reset">↻ Ulangi</button><button id="idle">Idle</button><button id="talk">Talk</button><span class="status" id="status">Siap · karakter di pintu masuk</span></div></section>
-<section class="panel"><div><label for="tableSize">Ukuran meja <span id="tableSizeVal">31%</span></label><input id="tableSize" type="range" min="22" max="38" value="31"><small>Atur agar meja proporsional dengan lantai tengah.</small></div><div><label for="charSize">Ukuran karakter <span id="charSizeVal">8.5%</span></label><input id="charSize" type="range" min="6" max="12" step="0.5" value="8.5"><small>Ukuran relatif terhadap lebar layout.</small></div></section>
-<div class="note">Uji coba tahap pertama: meja ditempatkan di area lantai tengah. Satu kursi kosong berada di sisi depan meja. Karakter berjalan dari pintu bawah menuju kursi, lalu berganti ke sprite duduk. Posisi dan skala masih dapat dikalibrasi karena aset meja/kursi merupakan ilustrasi mandiri, bukan bagian asli dari layout.</div><div class="legend"><span>● Latar asli tidak diubah</span><span>● Aset PNG dikonversi ke WebP</span><span>● Walk: 8 frame per arah</span><span>● Duduk: sprite sudah termasuk kursi</span></div></main>
+:root{--bg:#171022;--panel:#261a38;--line:#60447e;--accent:#caa8ff;--text:#f6efff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#34224a,#130e1d 72%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+.app{width:min(1500px,100%);margin:auto;padding:12px}
+.top{display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);background:#251a36;border-radius:13px;margin-bottom:10px}
+.brand{font-weight:850;letter-spacing:.04em;margin-right:auto}.badge{font-size:11px;color:#eadcff;background:#483160;padding:5px 9px;border-radius:99px}
+button{background:#493064;border:1px solid #8566a8;color:#fff;border-radius:8px;padding:8px 11px;font-weight:700;cursor:pointer}
+button:hover{background:#604080}button.active{background:#8555b7;border-color:#d5b7ff}
+.stageWrap{border:1px solid #73558e;border-radius:13px;overflow:hidden;box-shadow:0 14px 40px #0008;background:#251936}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1536/865;touch-action:none}
+.panel{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-top:10px}
+.card{background:#241a33;border:1px solid #4f3969;border-radius:12px;padding:11px}
+.card h3{font-size:13px;margin:0 0 8px;color:#e6d5ff}.row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.small{font-size:11px;color:#cdbbe0;line-height:1.55}.stat{font-size:12px;color:#f2eaff}
+label{font-size:11px;color:#d9c8ed;display:flex;gap:8px;align-items:center}input[type=range]{accent-color:#bd91f2;width:125px}
+.keys{display:grid;grid-template-columns:repeat(3,34px);gap:4px;justify-content:center;margin-left:auto}
+.keys button{padding:5px 0}.keys .empty{visibility:hidden}
+@media(max-width:700px){.app{padding:6px}.panel{grid-template-columns:1fr}.top{gap:6px;padding:8px}.brand{width:100%}button{font-size:12px;padding:7px 9px}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top">
+  <div class="brand">MUSEVERSE <span style="color:#c7a2ff">/ MEETING FLOW v2</span></div>
+  <span class="badge">4 arah · 8 frame/arah · 32 frame</span>
+  <span class="badge">Langkah 1–2 Carbon · Paket A</span>
+  <button id="run" class="active">Jalankan alur</button>
+  <button id="pause">Jeda</button>
+  <button id="reset">Ulangi</button>
+  <button id="debug">Jalur: OFF</button>
+ </header>
+ <div class="stageWrap"><canvas id="game" width="1536" height="865" aria-label="Simulasi karakter Museverse di ruang tengah"></canvas></div>
+ <section class="panel">
+  <div class="card">
+   <h3>Uji animasi dan aktivitas rapat</h3>
+   <div class="row">
+    <button data-action="idle">Duduk · Idle</button>
+    <button data-action="talk">Duduk · Talk</button>
+    <button data-action="auto">Lanjut alur otomatis</button>
+    <label>Kecepatan <input id="speed" type="range" min="45" max="180" value="105"><span id="speedVal">105</span> px/dtk</label>
+   </div>
+   <p class="small">Alur otomatis: karakter masuk dari pintu bawah → mengikuti waypoint diagonal → berhenti di depan kursi → menghadap meja → duduk → Idle. Tombol Talk menguji gestur berbicara.</p>
+  </div>
+  <div class="card">
+   <h3>Kontrol manual 4 arah</h3>
+   <div class="row">
+    <div class="keys">
+     <button class="empty">·</button><button data-dir="NE">NE ↗</button><button class="empty">·</button>
+     <button data-dir="NW">NW ↖</button><button id="manualStop">■</button><button data-dir="SE">SE ↘</button>
+     <button class="empty">·</button><button data-dir="SW">SW ↙</button><button class="empty">·</button>
+    </div>
+    <div class="stat" id="status">Status: siap</div>
+   </div>
+   <p class="small">Keyboard: W = NE, A = NW, D = SE, S = SW. Tombol arah menguji pemilihan sprite 8 frame. Gerakan manual aktif saat karakter belum duduk.</p>
+  </div>
+ </section>
+ <p class="small">Catatan kalibrasi: posisi meja, kursi, waypoint, dan skala karakter disimpan di konfigurasi scene. Sprite duduk sudah membawa kursinya; kursi kosong disembunyikan saat state duduk agar tidak bertumpuk. Langkah 1 Carbon: arah walk dikoreksi (E↔W), skala Paket A, depth-sort meja, +2 kursi seberang. Langkah 2 Carbon: rute L 2:1, WALK_SEQ, arrive 0,22 dtk, FLOOR_POLY + TABLE_BLOCK.</p>
+</div>
 <script>
-const $=id=>document.getElementById(id),ch=$('character'),chair=$('chair'),status=$('status');let timer=null,paused=false,step=0;
-const walk={ne:'assets/characters/movement/walk_ne_8f.webp',nw:'assets/characters/movement/walk_nw_8f.webp',se:'assets/characters/movement/walk_se_8f.webp',sw:'assets/characters/movement/walk_sw_8f.webp'};
-function setWalk(dir){ch.style.backgroundImage=`url('${walk[dir]}')`;ch.className='char walk'}
-function setSit(kind='idle',view='front'){ch.className='char sit'+(kind==='talk'?' talk':'');ch.style.backgroundImage=`url('assets/characters/meeting/sit_${view}_${kind}.webp')`;chair.style.opacity='0';}
-function setPosition(x,y){ch.style.left=x+'%';ch.style.top=y+'%'}
-function clear(){if(timer)clearTimeout(timer);timer=null;paused=false}
-function reset(){clear();step=0;chair.style.opacity='1';setPosition(50,96);setWalk('nw');status.textContent='Siap · karakter di pintu masuk'}
-function run(){clear();chair.style.opacity='1';step=0;setPosition(50,96);setWalk('nw');status.textContent='1/4 · berjalan masuk';const seq=[
- [900,()=>{setPosition(47,86);setWalk('nw');status.textContent='2/4 · mendekati meja rapat'}],
- [1000,()=>{setPosition(51,76);setWalk('ne');status.textContent='3/4 · mendekati kursi kosong'}],
- [850,()=>{setPosition(50,68);setWalk('nw');status.textContent='4/4 · berhenti dan duduk'}],
- [500,()=>{setPosition(50,67);setSit('idle','front');status.textContent='Selesai · karakter duduk (Idle)'}]
- ];let i=0;function next(){if(i>=seq.length)return;let [delay,fn]=seq[i++];timer=setTimeout(()=>{fn();next()},delay)}next()}
-$('run').onclick=run;$('pause').onclick=()=>{if(paused){ch.style.animationPlayState='running';paused=false;status.textContent='Animasi dilanjutkan'}else{ch.style.animationPlayState='paused';paused=true;status.textContent='Animasi dijeda'}};$('reset').onclick=reset;$('idle').onclick=()=>{clear();setPosition(50,67);setSit('idle','front');status.textContent='Mode duduk · Idle'};$('talk').onclick=()=>{clear();setPosition(50,67);setSit('talk','front');status.textContent='Mode duduk · Talk'};
-$('tableSize').oninput=e=>{$('table').style.width=e.target.value+'%';$('tableSizeVal').textContent=e.target.value+'%'};$('charSize').oninput=e=>{$('character').style.width=e.target.value+'%';$('charSizeVal').textContent=e.target.value+'%'};reset();
-</script></body></html>
+(() => {
+const W=1536,H=865,canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const A='assets/';
+const image=(src)=>{const i=new Image();i.src=src;return i};
+const bg=image(A+'environment/layout.webp');
+const table=image(A+'props/meeting/meeting_table.webp');
+const chair=image(A+'props/meeting/meeting_chair_back.webp');
+const chairFront=image(A+'props/meeting/meeting_chair_front.webp');
+const WALK_W=136, SIT_W=126, FOOT_PAD=10; // Paket A Carbon (Temuan 2)
+const walk={
+ // Temuan 0 Carbon (terverifikasi Nova dari 4 frame): isi visual berkas E dan W tertukar.
+ NE:image(A+'characters/movement/walk_nw_8f.webp'), // visual hadap kanan-atas
+ NW:image(A+'characters/movement/walk_ne_8f.webp'), // visual hadap kiri-atas
+ SE:image(A+'characters/movement/walk_sw_8f.webp'), // visual hadap kanan-bawah
+ SW:image(A+'characters/movement/walk_se_8f.webp')  // visual hadap kiri-bawah
+};
+const sit={
+ idle:image(A+'characters/meeting/sit_back_idle.webp'),
+ talk:image(A+'characters/meeting/sit_back_talk.webp')
+};
+// All coordinates are in the source layout coordinate space (1536x865).
+const SCENE={
+ table:{x:770,y:430,w:410,h:270},
+ // Kursi dekat: anchor (tengah-x, bawah-y) = seat+(5,-4); 152x98 menjaga rasio asli 1506:967.
+ chair:{x:793,y:536,w:152,h:98},
+ // Kursi jauh (seberang meja): meeting_chair_front, anchor = seat+(-4,+1), 154x107.
+ farChairs:[{x:682,y:480,w:154,h:107},{x:778,y:437,w:154,h:107}],
+ start:{x:768,y:626}, // ambang lantai dalam pintu selatan (Langkah 2, Opsi 1A Carbon)
+ seat:{x:788,y:540},
+ // Rute L isometrik 2:1 murni, 1 belokan (Langkah 2, Opsi 1A Carbon):
+ // segmen 1 NE dx+96/dy-48 (107,3 px), segmen 2 NW dx-76/dy-38 (85,0 px).
+ route:[{x:768,y:626},{x:864,y:578},{x:788,y:540}]
+};
+const C={x:SCENE.start.x,y:SCENE.start.y,dir:'NW',frame:0,seqIndex:0,frameClock:0,v:0,spawnAlpha:0,arriveTimer:0,standTimer:0,settle:0,state:'walk',mode:'auto',pathIndex:1,seatTimer:0,talk:false};
+// Langkah 2 Carbon: urutan langkah terkurasi + batas lantai.
+const STAND_FRAME=3; // Frame 4: berdiri tegak netral (Temuan 3)
+const WALK_SEQ={NE:[0,1,2,3,5,6],NW:[0,1,2,3,5,6],SW:[0,1,2,3,5,6],SE:[0,1,2,3,5,6,7]};
+function frameDuration(raw){ return raw===3?0.065:(raw===0||raw===6?0.100:0.090); }
+const FLOOR_POLY=[
+ {x:715,y:250},{x:825,y:250},{x:1145,y:452},{x:955,y:602},
+ {x:835,y:626},{x:700,y:626},{x:585,y:602},{x:385,y:452}
+];
+const TABLE_BLOCK=[{x:868,y:365},{x:962,y:415},{x:702,y:554},{x:602,y:498}];
+function inPoly(x,y,poly){
+ let inside=false;
+ for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+  const xi=poly[i].x, yi=poly[i].y, xj=poly[j].x, yj=poly[j].y;
+  if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside;
+ }
+ return inside;
+}
+function canWalk(x,y){
+ if(!inPoly(x,y,FLOOR_POLY)||inPoly(x,y,TABLE_BLOCK))return false;
+ if(C.state!=='sit'){
+  const dx=(x-SCENE.chair.x)/28, dy=(y-SCENE.chair.y)/16;
+  if(dx*dx+dy*dy<1)return false;
+ }
+ return true;
+}
+let paused=false,debug=false,manualDir=null,last=0,raf=0,speed=105;
+const status=document.getElementById('status');
+function setStatus(t){status.textContent='Status: '+t}
+function dirFor(dx,dy){
+ // Four isometric screen diagonals; choose the closest of the four vectors.
+ const candidates={NE:[1,-.5],NW:[-1,-.5],SE:[1,.5],SW:[-1,.5]};
+ let best='SE',score=-Infinity;
+ for(const [k,v] of Object.entries(candidates)){
+  const dot=dx*v[0]+dy*v[1],norm=Math.hypot(dx,dy)*Math.hypot(v[0],v[1])||1;
+  if(dot/norm>score){score=dot/norm;best=k}
+ }
+ return best;
+}
+function frameImage(img,frame,frames=4){
+ if(!img.complete||!img.naturalWidth)return;
+ const fw=img.naturalWidth/frames;
+ ctx.drawImage(img,Math.floor(frame)*fw,0,fw,img.naturalHeight,0,0,fw,img.naturalHeight);
+}
+function drawSprite(img,frame,anchorX,anchorY,displayW,frames=4){
+ if(!img.complete||!img.naturalWidth)return;
+ const fw=img.naturalWidth/frames,fh=img.naturalHeight;
+ const dw=displayW,dh=displayW*fh/fw;
+ ctx.drawImage(img,frame*fw,0,fw,fh,anchorX-dw/2,anchorY-dh,dw,dh);
+}
+// Langkah 1 Carbon: garis pisah kedalaman meja (sumbu tapak lantai, kemiringan -0.47).
+// Catatan Nova: kemiringan ini lebih curam dari sumbu panjang meja hasil render (~-0.24);
+// dipakai sesuai saran Carbon, dicek visual lewat screenshot (kursi jauh harus jatuh di belakang meja).
+function tableDivideY(x){ return (SCENE.table.y+28) - 0.47*(x-SCENE.table.x); }
+function drawChairImg(img,ax,ayBottom,w,h){
+ if(!img.complete||!img.naturalWidth)return;
+ ctx.drawImage(img,ax-w/2,ayBottom-h,w,h);
+}
+function drawShadow(x,y,rx){
+ ctx.save();ctx.fillStyle='rgba(38,16,68,0.20)';
+ ctx.beginPath();ctx.ellipse(x,y-2,rx,rx*0.46,0,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function drawCharacter(){
+ ctx.save();
+ ctx.globalAlpha=C.spawnAlpha;
+ if(C.state==='sit'){
+  const img=C.talk?sit.talk:sit.idle;
+  drawSprite(img,C.frame,SCENE.seat.x,SCENE.seat.y,SIT_W,4);
+ }else{
+  drawShadow(C.x,C.y,24);
+  drawSprite(walk[C.dir],C.frame,C.x,C.y+FOOT_PAD+C.settle,WALK_W,8);
+ }
+ ctx.restore();
+}
+const DIR_ARROW={NE:'↗',NW:'↖',SE:'↘',SW:'↙'};
+function drawHUD(){
+ let text,color;
+ if(C.state==='sit'){ text=C.talk?'BICARA':'MENYIMAK'; color=C.talk?'#fde047':'#4ade80'; }
+ else{
+  const moving=C.state==='walk'&&((C.mode==='auto'&&!paused)||(C.mode==='manual'&&!!manualDir));
+  text=(moving?'JALAN · ':'DIAM · ')+C.dir+' '+DIR_ARROW[C.dir];
+  color=moving?'#7dd3fc':'#d8b4fe';
+ }
+ const anchorX=C.state==='sit'?SCENE.seat.x:C.x;
+ const anchorY=C.state==='sit'?SCENE.seat.y:C.y+FOOT_PAD+C.settle;
+ const dh=(C.state==='sit'?SIT_W:WALK_W)*724/543;
+ const cx=anchorX, cy=anchorY-dh-14;
+ ctx.save();
+ ctx.font='bold 15px system-ui';
+ const tw=ctx.measureText(text).width;
+ const pad=11, dotR=4, gap=7;
+ const w=pad*2+dotR*2+gap+tw, h=24;
+ const x=cx-w/2, y=cy-h;
+ ctx.fillStyle='rgba(23,16,34,0.84)';
+ ctx.strokeStyle='#9f7aea'; ctx.lineWidth=1.5;
+ ctx.beginPath();
+ if(ctx.roundRect){ ctx.roundRect(x,y,w,h,12); } else { ctx.rect(x,y,w,h); }
+ ctx.fill(); ctx.stroke();
+ ctx.fillStyle=color;
+ ctx.beginPath(); ctx.arc(x+pad+dotR, y+h/2, dotR, 0, Math.PI*2); ctx.fill();
+ ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.textBaseline='middle';
+ ctx.fillText(text, x+pad+dotR*2+gap, y+h/2+0.5);
+ ctx.restore();
+}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ if(bg.complete)ctx.drawImage(bg,0,0,W,H);
+ if(debug){
+  ctx.save();ctx.strokeStyle='#fff4';ctx.lineWidth=4;ctx.setLineDash([12,9]);ctx.beginPath();
+  SCENE.route.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();ctx.setLineDash([]);
+  SCENE.route.forEach((p,i)=>{ctx.fillStyle=i===SCENE.route.length-1?'#ffdf79':'#fff';ctx.beginPath();ctx.arc(p.x,p.y,7,0,Math.PI*2);ctx.fill()});
+  // Batas lantai (Langkah 2) — hanya saat debug ON: biru = lantai, merah = meja.
+  ctx.strokeStyle='#7dd3fc';ctx.lineWidth=2;ctx.setLineDash([6,6]);ctx.beginPath();
+  FLOOR_POLY.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.stroke();
+  ctx.strokeStyle='#f87171';ctx.beginPath();
+  TABLE_BLOCK.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.stroke();ctx.setLineDash([]);
+  ctx.restore();
+ }
+ const entities=[];
+ if(C.state!=='sit')entities.push({x:SCENE.chair.x,footY:SCENE.chair.y,draw:()=>drawChairImg(chair,SCENE.chair.x,SCENE.chair.y,SCENE.chair.w,SCENE.chair.h)});
+ SCENE.farChairs.forEach(f=>entities.push({x:f.x,footY:f.y,draw:()=>drawChairImg(chairFront,f.x,f.y,f.w,f.h)}));
+ entities.push({x:C.state==='sit'?SCENE.seat.x:C.x,footY:C.state==='sit'?SCENE.seat.y:C.y,draw:drawCharacter});
+ const back=entities.filter(e=>e.footY<tableDivideY(e.x)).sort((a,b)=>a.footY-b.footY);
+ const front=entities.filter(e=>e.footY>=tableDivideY(e.x)).sort((a,b)=>a.footY-b.footY);
+ back.forEach(e=>e.draw());
+ if(table.complete)ctx.drawImage(table,SCENE.table.x-SCENE.table.w/2,SCENE.table.y-SCENE.table.h/2,SCENE.table.w,SCENE.table.h);
+ front.forEach(e=>e.draw());
+ drawHUD();
+}
+function nextFrame(dt,walking){
+ C.frameClock+=dt;
+ const interval=walking?0.105:0.20;
+ if(C.frameClock>=interval){C.frame=(C.frame+1)%(walking?8:4);C.frameClock=0}
+}
+function nextWalkFrame(dt){
+ const seq=WALK_SEQ[C.dir];
+ const cadence=Math.max(0.45,C.v/105);
+ C.frameClock+=dt*cadence;
+ const raw=seq[C.seqIndex%seq.length];
+ if(C.frameClock>=frameDuration(raw)){
+  C.frameClock=0;
+  C.seqIndex=(C.seqIndex+1)%seq.length;
+  C.frame=seq[C.seqIndex];
+ }
+}
+function standUp(){
+ C.state='stand';C.standTimer=0.16;C.frame=STAND_FRAME;C.seqIndex=3;C.v=0;C.settle=0;
+}
+function step(dt){
+ // Fade-in saat muncul di ambang pintu (Opsi 1A).
+ if(C.spawnAlpha<1)C.spawnAlpha=Math.min(1,C.spawnAlpha+dt/0.22);
+ if(C.state==='stand'){
+  C.standTimer-=dt;
+  if(C.standTimer<=0){C.state='walk';C.seqIndex=0;C.frame=0;C.frameClock=0;}
+  return;
+ }
+ if(C.state==='arrive'){
+  C.arriveTimer-=dt;
+  C.v+=(0-C.v)*Math.min(1,dt*10);
+  C.settle=C.arriveTimer<0.08?3:0;
+  if(C.arriveTimer<=0){C.state='sit';C.frame=0;C.frameClock=0;C.talk=false;C.settle=0;setStatus('duduk · idle');}
+  return;
+ }
+ if(C.state==='walk'){
+  if(C.mode==='manual'&&manualDir){
+   const v={NE:[1,-.5],NW:[-1,-.5],SE:[1,.5],SW:[-1,.5]}[manualDir];
+   C.dir=manualDir;
+   C.v+=(speed-C.v)*Math.min(1,dt*10);
+   const mx=v[0]*C.v*dt/Math.sqrt(1.25), my=v[1]*C.v*dt/Math.sqrt(1.25);
+   const nx=C.x+mx, ny=C.y+my;
+   if(canWalk(nx,ny)){C.x=nx;C.y=ny;}
+   else if(canWalk(nx,C.y)){C.x=nx;}
+   else if(canWalk(C.x,ny)){C.y=ny;}
+   else if(canWalk(C.x+Math.abs(mx),ny)){C.x+=Math.abs(mx);C.y=ny;}
+   else if(canWalk(C.x-Math.abs(mx),ny)){C.x-=Math.abs(mx);C.y=ny;}
+   if(C.v>1)nextWalkFrame(dt);
+  }else if(C.mode==='manual'){
+   // Berdiri diam: deselerasi ke 0, pose netral.
+   C.v+=(0-C.v)*Math.min(1,dt*10);
+   if(C.v<1){C.v=0;C.frame=STAND_FRAME;C.seqIndex=3;}
+  }else if(C.mode==='auto'){
+   const target=SCENE.route[C.pathIndex];
+   if(!target){C.state='sit';C.frame=0;C.frameClock=0;C.talk=false;setStatus('duduk · idle');return}
+   const dx=target.x-C.x,dy=target.y-C.y,d=Math.hypot(dx,dy);
+   if(d<1.5){
+    C.x=target.x;C.y=target.y;C.pathIndex++;
+    if(C.pathIndex>=SCENE.route.length){
+     // Tiba di kursi: hadap meja (NW), diam 0,22 dtk, baru duduk.
+     C.state='arrive';C.arriveTimer=0.22;C.dir='NW';C.frame=STAND_FRAME;C.seqIndex=3;C.v=0;
+     setStatus('tiba di kursi · menghadap meja');return;
+    }
+   }else{
+    C.dir=dirFor(dx,dy);
+    const isLast=C.pathIndex===SCENE.route.length-1;
+    const targetV=isLast?speed*Math.max(0.30,d/48):speed;
+    C.v+=(targetV-C.v)*Math.min(1,dt*10);
+    const s=Math.min(d,C.v*dt);
+    C.x+=dx/d*s;C.y+=dy/d*s;
+    nextWalkFrame(dt);
+   }
+  }
+ }else if(C.state==='sit'){
+  nextFrame(dt,false);
+ }
+}
+function loop(now){
+ if(!last)last=now;const dt=Math.min(0.05,(now-last)/1000);last=now;
+ if(!paused)step(dt);
+ draw();raf=requestAnimationFrame(loop);
+}
+function reset(){
+ C.x=SCENE.start.x;C.y=SCENE.start.y;C.dir='NW';C.frame=0;C.seqIndex=0;C.frameClock=0;C.v=0;C.spawnAlpha=0;C.arriveTimer=0;C.standTimer=0;C.settle=0;C.state='walk';C.mode='auto';C.pathIndex=1;C.talk=false;manualDir=null;paused=false;
+ document.getElementById('pause').textContent='Jeda';setStatus('berjalan menuju meja');draw();
+}
+document.getElementById('run').onclick=()=>{reset();setStatus('alur otomatis berjalan')};
+document.getElementById('pause').onclick=e=>{paused=!paused;e.currentTarget.textContent=paused?'Lanjut':'Jeda';setStatus(paused?'dijeda':C.state==='sit'?'duduk':'berjalan')};
+document.getElementById('reset').onclick=reset;
+document.getElementById('debug').onclick=e=>{debug=!debug;e.currentTarget.textContent='Jalur: '+(debug?'ON':'OFF');draw()};
+document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{
+ if(b.dataset.action==='auto'){reset();return}
+ C.state='sit';C.mode='manual';C.talk=b.dataset.action==='talk';C.frame=0;C.frameClock=0;manualDir=null;
+ setStatus(C.talk?'duduk · talk':'duduk · idle');draw();
+});
+document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>{
+ const wasSit=C.state==='sit';
+ if(wasSit){C.x=SCENE.seat.x;C.y=SCENE.seat.y;}
+ C.mode='manual';manualDir=b.dataset.dir;C.dir=manualDir;
+ if(wasSit)standUp();
+ setStatus('uji arah '+manualDir);
+});
+document.getElementById('manualStop').onclick=()=>{manualDir=null;C.mode='manual';C.frame=STAND_FRAME;C.seqIndex=3;C.v=0;setStatus('berhenti')};
+document.getElementById('speed').oninput=e=>{speed=+e.target.value;document.getElementById('speedVal').textContent=speed};
+window.addEventListener('keydown',e=>{
+ const map={w:'NE',a:'NW',d:'SE',s:'SW',ArrowUp:'NE',ArrowLeft:'NW',ArrowRight:'SE',ArrowDown:'SW'};
+ if(map[e.key]){e.preventDefault();const wasSit=C.state==='sit';if(wasSit){C.x=SCENE.seat.x;C.y=SCENE.seat.y}C.mode='manual';manualDir=map[e.key];C.dir=manualDir;if(wasSit)standUp();setStatus('uji arah '+manualDir)}
+ if(e.key===' '){e.preventDefault();paused=!paused;document.getElementById('pause').textContent=paused?'Lanjut':'Jeda'}
+ if(e.key==='Escape'){manualDir=null;setStatus('berhenti')}
+});
+window.addEventListener('keyup',e=>{if(['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){manualDir=null;C.frame=STAND_FRAME;C.seqIndex=3;setStatus(C.state==='sit'?'duduk':'berhenti')}});
+[bg,table,chair,...Object.values(walk),...Object.values(sit)].forEach(i=>i.onload=draw);
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
